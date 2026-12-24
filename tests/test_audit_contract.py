@@ -63,7 +63,7 @@ def test_audit_middleware_request_event_is_contract_compliant(client, authed):
     """AuditMiddleware's "request" event is contract-compliant and its
     context carries endpoint/latency_ms/status_code."""
     with patch.object(_audit_client_mod._redis, "xadd", AsyncMock(return_value="0-0")) as mock_xadd:
-        client.get("/workbench/ping", headers={"Authorization": "Bearer token"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer token"})
 
     events = [e for e in _captured_events(mock_xadd) if e["event_type"] == "request"]
     assert events, "expected an AuditMiddleware 'request' event"
@@ -150,7 +150,7 @@ def test_gateway_upstream_forward_event_is_contract_compliant(client, authed):
     """gateway.py's "upstream_forward" event is contract-compliant and
     its context carries the upstream response's status_code."""
     with patch.object(_audit_client_mod._redis, "xadd", AsyncMock(return_value="0-0")) as mock_xadd:
-        client.get("/workbench/ping", headers={"Authorization": "Bearer token"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer token"})
 
     events = [e for e in _captured_events(mock_xadd) if e["event_type"] == "upstream_forward"]
     assert events, "expected a gateway.py 'upstream_forward' event"

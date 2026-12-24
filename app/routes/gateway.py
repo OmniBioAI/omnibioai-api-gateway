@@ -111,6 +111,11 @@ _NEVER_FORWARDED = {
 }
 
 
+# Workbench is not offered through the generic route for now. Its dedicated
+# routes in this gateway are unaffected.
+_NOT_ON_GENERIC_ROUTE = frozenset({"workbench"})
+
+
 def _never_forwarded(service: str, path: str) -> bool:
     normalized = posixpath.normpath("/" + path)
     return any(normalized == prefix or normalized.startswith(prefix + "/")
@@ -119,7 +124,7 @@ def _never_forwarded(service: str, path: str) -> bool:
 
 @router.api_route("/{service}/{path:path}", methods=["GET", "POST", "PUT", "DELETE"])
 async def gateway(service: str, path: str, request: Request):
-    if _never_forwarded(service, path):
+    if service in _NOT_ON_GENERIC_ROUTE or _never_forwarded(service, path):
         return JSONResponse(content={"error": "not found"}, status_code=404)
 
     target = resolve_service(service)

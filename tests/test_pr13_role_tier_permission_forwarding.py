@@ -18,6 +18,10 @@ import pytest
 
 import app.main as _main_mod
 from app.core.router import SERVICE_MAP, SERVICE_PERMISSION_MAP
+from app.routes.gateway import _NOT_ON_GENERIC_ROUTE
+
+# Every SERVICE_MAP entry the generic /{service}/{path} route forwards to.
+GENERIC_ROUTE_SERVICES = sorted(set(SERVICE_MAP) - _NOT_ON_GENERIC_ROUTE)
 
 # Role tiers from this PR's scenario matrix. Only `permissions` matters to
 # the gateway (it forwards whatever the IAM validate response carries,
@@ -47,7 +51,7 @@ def _user_for_tier(tier: str) -> dict:
 
 
 @pytest.mark.parametrize("tier", sorted(ROLE_TIERS.keys()))
-@pytest.mark.parametrize("service", sorted(SERVICE_MAP.keys()))
+@pytest.mark.parametrize("service", GENERIC_ROUTE_SERVICES)
 def test_policy_evaluate_receives_tier_permissions_and_required_permission(client, tier, service):
     """PolicyClient.evaluate() must receive the caller's own tier-specific
     permission set, plus the correct required_permission and service name
@@ -68,7 +72,7 @@ def test_policy_evaluate_receives_tier_permissions_and_required_permission(clien
     assert call_kwargs["service"] == service
 
 
-@pytest.mark.parametrize("service", sorted(SERVICE_MAP.keys()))
+@pytest.mark.parametrize("service", GENERIC_ROUTE_SERVICES)
 def test_x_permissions_header_reflects_the_callers_tier(client, service):
     """Complements test_pr12_org_context_propagation.py's own
     X-Permissions assertion -- that test uses one fixed permission set;

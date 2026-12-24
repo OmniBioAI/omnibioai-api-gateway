@@ -32,6 +32,10 @@ import pytest
 
 import app.main as _main_mod
 from app.core.router import SERVICE_MAP
+from app.routes.gateway import _NOT_ON_GENERIC_ROUTE
+
+# Every SERVICE_MAP entry the generic /{service}/{path} route forwards to.
+GENERIC_ROUTE_SERVICES = sorted(set(SERVICE_MAP) - _NOT_ON_GENERIC_ROUTE)
 
 ORG_AWARE_USER = {
     "user_id": "u-1",
@@ -42,7 +46,7 @@ ORG_AWARE_USER = {
 }
 
 
-@pytest.mark.parametrize("service", sorted(SERVICE_MAP.keys()))
+@pytest.mark.parametrize("service", GENERIC_ROUTE_SERVICES)
 def test_org_context_reaches_every_mapped_service(client, service):
     """Forward the authenticated user's org_id, user_id, and permission
     set to every SERVICE_MAP-mapped backend, via the shared X-Organization-
