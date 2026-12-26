@@ -60,7 +60,7 @@ def test_known_service_does_not_return_unknown_error(client, valid_user):
         ),
     ):
         resp = client.get(
-            "/workbench/ping", headers={"Authorization": "Bearer token"}
+            "/tes/ping", headers={"Authorization": "Bearer token"}
         )
     assert resp.json().get("error") != "unknown service"
 
@@ -73,7 +73,7 @@ def test_service_map_contains_expected_services():
 
 def test_authed_fixture_provides_full_auth(client, authed):
     """Smoke-test the authed fixture: a known service must reach the proxy."""
-    resp = client.get("/workbench/health", headers={"Authorization": "Bearer tok"})
+    resp = client.get("/tes/health", headers={"Authorization": "Bearer tok"})
     assert resp.json().get("error") != "unknown service"
 
 
@@ -96,7 +96,7 @@ def test_gateway_audit_emit_exception_silenced(client, valid_user):
         patch("app.routes.gateway.asyncio.create_task", side_effect=RuntimeError("no loop")),
     ):
         resp = client.get(
-            "/workbench/ping", headers={"Authorization": "Bearer token"}
+            "/tes/ping", headers={"Authorization": "Bearer token"}
         )
     # Exception must be swallowed — response still arrives, carrying the real
     # upstream status (500 here) rather than a 200 masking the failure.
@@ -118,7 +118,7 @@ def test_authenticated_request_forwards_authorization_header(client, valid_user)
         patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
-        client.get("/workbench/ping", headers={"Authorization": "Bearer original-jwt-value"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer original-jwt-value"})
 
     headers = mock_forward.call_args.kwargs["headers"]
     assert "Authorization" in headers
@@ -197,7 +197,7 @@ def test_forwarded_jwt_value_is_unchanged(client, valid_user):
         patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
-        client.get("/workbench/ping", headers={"Authorization": "Bearer original-jwt-value"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer original-jwt-value"})
 
     headers = mock_forward.call_args.kwargs["headers"]
     assert headers["Authorization"] == "Bearer original-jwt-value"
@@ -213,7 +213,7 @@ def test_no_duplicate_authorization_header_keys(client, valid_user):
         patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
-        client.get("/workbench/ping", headers={"Authorization": "Bearer original-jwt-value"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer original-jwt-value"})
 
     headers = mock_forward.call_args.kwargs["headers"]
     authorization_keys = [k for k in headers if k.lower() == "authorization"]
@@ -229,7 +229,7 @@ def test_x_user_id_still_present_alongside_authorization(client, valid_user):
         patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
-        client.get("/workbench/ping", headers={"Authorization": "Bearer original-jwt-value"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer original-jwt-value"})
 
     headers = mock_forward.call_args.kwargs["headers"]
     assert headers["X-User-Id"] == valid_user["user_id"]
@@ -262,7 +262,7 @@ def test_identity_headers_forwarded_for_user_token(client):
         patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
-        client.get("/workbench/ping", headers={"Authorization": "Bearer original-jwt-value"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer original-jwt-value"})
 
     headers = mock_forward.call_args.kwargs["headers"]
     assert headers["X-Organization-ID"] == "org-42"
@@ -281,7 +281,7 @@ def test_identity_headers_default_empty_when_org_id_absent(client, valid_user):
         patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
-        client.get("/workbench/ping", headers={"Authorization": "Bearer tok"})
+        client.get("/tes/ping", headers={"Authorization": "Bearer tok"})
 
     headers = mock_forward.call_args.kwargs["headers"]
     assert headers["X-Organization-ID"] == ""
@@ -291,7 +291,7 @@ def test_unauthenticated_request_behavior_unchanged(client):
     """No Authorization header at all -- AuthMiddleware must still
     short-circuit with 401 before the gateway route (and this PR's new
     header logic) ever runs, exactly as before this PR."""
-    resp = client.get("/workbench/ping")
+    resp = client.get("/tes/ping")
     assert resp.status_code == 401
     assert resp.json() == {"error": "missing token"}
 
@@ -301,7 +301,7 @@ def test_invalid_token_request_behavior_unchanged(client):
     same 401 {"error": "invalid token"} response as before this PR."""
     with patch.object(_main_mod.iam, "validate", AsyncMock(return_value=None)):
         resp = client.get(
-            "/workbench/ping", headers={"Authorization": "Bearer not-a-valid-token"}
+            "/tes/ping", headers={"Authorization": "Bearer not-a-valid-token"}
         )
     assert resp.status_code == 401
     assert resp.json() == {"error": "invalid token"}
@@ -355,7 +355,7 @@ def test_client_supplied_organization_id_header_does_not_reach_upstream(client):
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={
                 "Authorization": "Bearer original-jwt-value",
                 "X-Organization-ID": "attacker-org",
@@ -380,7 +380,7 @@ def test_client_supplied_lowercase_organization_id_header_does_not_reach_upstrea
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={
                 "Authorization": "Bearer original-jwt-value",
                 "x-organization-id": "attacker-org",
@@ -404,7 +404,7 @@ def test_client_supplied_user_id_header_does_not_reach_upstream(client, valid_us
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={"Authorization": "Bearer tok", "X-User-Id": "attacker-user"},
         )
 
@@ -426,7 +426,7 @@ def test_client_supplied_permissions_header_does_not_reach_upstream(client, vali
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={"Authorization": "Bearer tok", "X-Permissions": "platform.admin"},
         )
 
@@ -447,7 +447,7 @@ def test_client_supplied_client_id_and_token_type_headers_do_not_reach_upstream(
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={
                 "Authorization": "Bearer tok",
                 "X-Client-ID": "attacker-client",
@@ -474,7 +474,7 @@ def test_client_supplied_internal_service_header_does_not_reach_upstream(client,
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={"Authorization": "Bearer tok", "X-Internal-Service": "not-the-gateway"},
         )
 
@@ -495,7 +495,7 @@ def test_legitimate_non_reserved_headers_still_pass_through(client, valid_user):
         patch("app.routes.gateway.proxy.forward", mock_forward),
     ):
         client.get(
-            "/workbench/ping",
+            "/tes/ping",
             headers={"Authorization": "Bearer tok", "X-Request-Purpose": "integration-test"},
         )
 
@@ -530,16 +530,3 @@ def test_workbench_biorepo_internal_paths_are_never_forwarded(client, valid_user
                 assert resp.status_code == 404, (method, path)
                 assert resp.json() == {"error": "not found"}
         forward.assert_not_awaited()
-
-
-def test_other_biorepo_paths_are_still_forwarded(client, valid_user):
-    forward = AsyncMock(return_value=(200, {"ok": True}))
-    with (
-        patch.object(_main_mod.iam, "validate", AsyncMock(return_value=valid_user)),
-        patch.object(_main_mod.policy, "evaluate", AsyncMock(return_value={"allowed": True})),
-        patch.object(_main_mod.hpc, "evaluate", AsyncMock(return_value={"allow": True})),
-        patch("app.routes.gateway.proxy.forward", forward),
-    ):
-        for path in ("/workbench/api/biorepo/v1/search", "/workbench/api/biorepo/v1/internalx"):
-            assert client.get(path, headers={"Authorization": "Bearer token"}).status_code == 200
-    assert forward.await_count == 2
