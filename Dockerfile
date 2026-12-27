@@ -28,6 +28,9 @@ WORKDIR /app
 # requirements), so the token must be available for pip's own git clone
 # here, not just a separate pre-install step.
 COPY pyproject.toml .
+# The live image's own package set, pinned: applied with -c on BOTH pip lines below, because
+# pyproject.toml cannot pin hatchling (the build installs it by its own pip call).
+COPY constraints.txt .
 # Application source
 COPY app/ ./app/
 
@@ -58,9 +61,9 @@ RUN --mount=type=secret,id=github_token \
       'esac' > /tmp/git-askpass; \
     chmod 700 /tmp/git-askpass; \
     trap 'rm -f /tmp/git-askpass' EXIT; \
-    pip install --no-cache-dir hatchling; \
+    pip install --no-cache-dir -c /app/constraints.txt hatchling; \
     GIT_ASKPASS=/tmp/git-askpass GIT_TERMINAL_PROMPT=0 \
-      pip install --no-cache-dir --upgrade-strategy only-if-needed .
+      pip install --no-cache-dir -c /app/constraints.txt --upgrade-strategy only-if-needed .
 
 RUN chown -R omnibioai:omnibioai /app /home/omnibioai
 # Persistent gateway state (the usage outbox). Deployments mount a named volume
