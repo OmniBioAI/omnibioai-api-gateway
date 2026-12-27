@@ -1,21 +1,16 @@
-# Gateway dependency constraints -- the live image's package set, pinned.
+# The running image's own package set, pinned.
 #
-# Source: the live gateway image's own pip freeze, captured by Part G [G.3]
-# (evidence/v098-deploy/G.3-image.20261226T180630.681428369Z/freeze-old.txt).
-# It is a known-good baseline, not a resolution: [G.3] requires the new image's
-# installed packages to match the live image exactly, so this file IS that test's
-# input. Applied with -c on BOTH pip lines in the Dockerfile; pyproject.toml
-# cannot pin hatchling, which the build installs by its own pip call.
+# Captured from the deployed gateway image's `pip freeze`, so it is a known-good baseline rather
+# than a fresh resolution: a build with these constraints installs the packages the running service
+# already runs on. Applied with -c on BOTH pip lines in the Dockerfile -- the build backend is
+# installed by its own pip call, which pyproject.toml cannot reach.
 #
-# A constraints file never installs anything. It only caps what a version may be
-# if something else asks for it, so an entry here for a package the gateway stops
-# depending on is inert rather than wrong.
+# A constraints file never installs anything. It only caps a version if something else asks for it,
+# so an entry for a package the gateway stops depending on is inert rather than wrong.
 #
-# Two lines of the 47 are NOT version pins and are deliberately absent:
-#   omnibioai-api-gateway @ file:///app        -- the gateway itself
-#   omnibioai-iam-client  @ git+https://...@9ef1438511ac  -- a git reference; pip
-#       refuses a direct reference in a constraints file, so it cannot be
-#       expressed here. Pinned where it is declared, in pyproject.toml.
+# Two lines of the capture are not version pins and are deliberately absent: the gateway itself
+# (an @ file:// reference), and omnibioai-iam-client, which is a direct git reference -- pip refuses
+# those in a constraints file. Its version is fixed in pyproject.toml instead; see the note there.
 annotated-doc==0.0.6
 annotated-types==0.8.0
 anyio==4.16.0

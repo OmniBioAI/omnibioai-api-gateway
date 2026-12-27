@@ -1,10 +1,9 @@
 """/version reports the version the project declares.
 
-pyproject.toml is the only place the version is written (G2-pre, 2026-12-27: no __version__, because
-a second declaration is a second thing to drift). This test compares the route's answer with that
-file rather than with a literal, so it stays true across releases, and reads the route through the
-app rather than through importlib.metadata, which resolves only where the package is installed --
-the GitHub test job and the image, not obai-local-ci.
+pyproject.toml is the only place the version is written: a second declaration is a second thing to
+drift. This test compares the route's answer with that file rather than with a literal, so it stays
+true across releases, and reads the route through the app rather than through importlib.metadata,
+which resolves only where the package is installed -- not in every test environment.
 """
 from __future__ import annotations
 

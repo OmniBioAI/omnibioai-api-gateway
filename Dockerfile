@@ -52,6 +52,9 @@ COPY app/ ./app/
 # hatchling-specific allowance the pinned dependency below needs.
 RUN --mount=type=secret,id=github_token \
     set -eu; \
+    # -c caps what this pip installs; PIP_CONSTRAINT also reaches the isolated build
+    # environment, where the backend that builds the wheel is resolved separately.
+    export PIP_CONSTRAINT=/app/constraints.txt; \
     printf '%s\n' \
       '#!/bin/sh' \
       'case "$1" in' \

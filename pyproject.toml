@@ -25,6 +25,9 @@ dependencies = [
     # same dependency -- see [tool.hatch.metadata] below for the one
     # allowance this repo specifically needs that those two don't (they're
     # both setuptools-backed, not hatchling).
+    # NOTE: @v0.1.3 is a TAG, not a commit, so the version is fixed while the tag holds --
+    # a moved tag changes what a rebuild resolves. Whether to pin the commit instead is an
+    # open release decision and is deliberately not settled here.
     "omnibioai-iam-client @ git+https://github.com/OmniBioAI/omnibioai-iam-client.git@v0.1.3",
 ]
 
