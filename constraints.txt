@@ -1,0 +1,58 @@
+# The running image's own package set, pinned.
+#
+# Captured from the deployed gateway image's `pip freeze`, so it is a known-good baseline rather
+# than a fresh resolution: a build with these constraints installs the packages the running service
+# already runs on. Applied with -c on BOTH pip lines in the Dockerfile -- the build backend is
+# installed by its own pip call, which pyproject.toml cannot reach.
+#
+# A constraints file never installs anything. It only caps a version if something else asks for it,
+# so an entry for a package the gateway stops depending on is inert rather than wrong.
+#
+# Two lines of the capture are not version pins and are deliberately absent: the gateway itself
+# (an @ file:// reference), and omnibioai-iam-client, which is a direct git reference -- pip refuses
+# those in a constraints file. Its version is fixed in pyproject.toml instead; see the note there.
+annotated-doc==0.0.6
+annotated-types==0.8.0
+anyio==4.16.0
+attrs==26.1.0
+certifi==2026.10.23
+cffi==2.1.1
+click==8.5.1
+cryptography==43.0.3
+ecdsa==0.19.2
+fastapi==0.163.1
+h11==0.16.0
+hatchling==1.33.0
+httpcore2==2.16.2
+httpcore==1.0.9
+httpx2==2.16.2
+httpx==0.28.1
+idna==3.20
+jsonschema-specifications==2025.9.1
+jsonschema==4.26.0
+mcp-types==2.3.0
+mcp==2.3.0
+opentelemetry-api==1.45.2
+packaging==26.3
+pathspec==1.1.1
+pluggy==1.7.0
+pyasn1==0.6.5
+pycparser==3.12
+pydantic==2.14.3
+pydantic_core==2.50.4
+PyJWT==2.15.1
+python-jose==3.5.0
+python-multipart==0.0.34
+redis==8.1.0
+referencing==0.37.0
+rpds-py==2026.9.1
+rsa==4.9.1
+six==1.17.0
+sse-starlette==3.7.0
+starlette==1.10.0
+tomlkit==0.15.2
+trove-classifiers==2026.9.21.13
+truststore==0.10.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+uvicorn==0.54.0
