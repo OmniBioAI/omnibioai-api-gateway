@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*.*.*']
   workflow_dispatch:
     inputs:
       version:
@@ -15,13 +14,11 @@ jobs:
   docker:
     name: Build & Push Docker image
     runs-on: ubuntu-latest
-    # Only publishes for a real version tag or an explicit manual run --
-    # never for an ordinary push to main. Matches omnibioai-security-audit's
-    # own tag-gated convention; workflow_dispatch is additionally allowed
-    # here so this can be validated once before the first real tag push,
-    # the same way that repo's own pipeline was validated with -ci-test
-    # tags before trusting it for a real release.
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    # Publishes only on an explicit manual run, never for an ordinary push
+    # to main and never automatically from a version tag. Releases are
+    # published by hand, by one person, so that a tag push cannot have this
+    # job write the same tag at the same time from a second place.
+    if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
       packages: write
