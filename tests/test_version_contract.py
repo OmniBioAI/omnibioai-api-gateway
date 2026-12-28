@@ -31,3 +31,12 @@ def test_the_version_is_declared_once(client):
     assert f'"{_declared()}"' not in source and f"'{_declared()}'" not in source, (
         "the version is written literally in app/main.py as well as in pyproject.toml"
     )
+
+
+def test_the_openapi_schema_reports_the_declared_version(client):
+    """/version was not the only place a version is published: the schema and the docs pages read
+    FastAPI's own `version`, which defaults to 0.1.0 when it is not passed."""
+    info = client.get("/openapi.json").json()["info"]
+    assert info["version"] == _declared(), (
+        f"/openapi.json says {info['version']!r}, pyproject.toml declares {_declared()!r}"
+    )

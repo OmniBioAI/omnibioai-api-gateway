@@ -102,7 +102,25 @@ async def lifespan(app: FastAPI):
             pass
 
 
-app = FastAPI(title="OmniBioAI API Gateway", lifespan=lifespan, root_path="/_svc/gateway")
+@lru_cache(maxsize=1)
+def _declared_version() -> str:
+    """The version from pyproject.toml, which is where it is declared.
+
+    Read from the file rather than from importlib.metadata so the one declaration serves every
+    environment the route or its test runs in: the image copies pyproject.toml next to the app, and
+    some test environments do not install the package at all, where metadata lookup would raise.
+    A literal here would be a second declaration and could drift from the first.
+    """
+    with open(Path(__file__).resolve().parent.parent / "pyproject.toml", "rb") as fh:
+        return tomllib.load(fh)["project"]["version"]
+
+
+app = FastAPI(
+    title="OmniBioAI API Gateway",
+    version=_declared_version(),  # the schema and the docs report the declared version too
+    lifespan=lifespan,
+    root_path="/_svc/gateway",
+)
 
 # Middleware is applied LIFO: last added = outermost = runs first for requests.
 # Desired request flow:
@@ -138,19 +156,6 @@ app.include_router(research_inquiries_router)
 app.mount("/mcp", MCPBearerAuthASGIMiddleware(mcp_streamable_http_app, iam))
 
 app.include_router(router)
-
-
-@lru_cache(maxsize=1)
-def _declared_version() -> str:
-    """The version from pyproject.toml, which is where it is declared.
-
-    Read from the file rather than from importlib.metadata so the one declaration serves every
-    environment the route or its test runs in: the image copies pyproject.toml next to the app, and
-    some test environments do not install the package at all, where metadata lookup would raise.
-    A literal here would be a second declaration and could drift from the first.
-    """
-    with open(Path(__file__).resolve().parent.parent / "pyproject.toml", "rb") as fh:
-        return tomllib.load(fh)["project"]["version"]
 
 
 @app.get("/health")
